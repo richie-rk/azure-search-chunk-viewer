@@ -2,12 +2,16 @@ from __future__ import annotations
 
 import logging
 
-from nicegui import app, ui
+from nicegui import ui
 
 from az_chunk_viewer.core.config import load_config
 from az_chunk_viewer.ui.layout import AppLayout
 
-logging.basicConfig(level=logging.INFO, format="%(levelname)s  %(name)s  %(message)s")
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s  %(levelname)-8s  %(name)s  %(message)s",
+    datefmt="%Y-%m-%d %H:%M:%S",
+)
 
 
 def create_app() -> None:

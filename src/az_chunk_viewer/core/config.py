@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -61,6 +62,33 @@ class Config:
             if conn.default:
                 return conn
         return self.connections[0] if self.connections else None
+
+    @property
+    def path(self) -> Path | None:
+        """Public accessor for the config file path."""
+        return self._path
+
+    def validate(self) -> list[str]:
+        """Return a list of validation error messages (empty = valid)."""
+        errors: list[str] = []
+        if not self.connections:
+            errors.append("No connections defined in config.yaml")
+            return errors
+
+        for i, conn in enumerate(self.connections):
+            prefix = f"connections[{i}] ({conn.name or 'unnamed'})"
+            if not conn.name.strip():
+                errors.append(f"{prefix}: 'name' is required")
+
+            settings = conn.settings
+            for key in ("service_name", "index_name", "api_key"):
+                val = settings.get(key, "")
+                if not val or str(val).startswith("YOUR_"):
+                    errors.append(
+                        f"{prefix}: settings.{key} is missing or still has "
+                        f"a placeholder value"
+                    )
+        return errors
 
     def save(self) -> None:
         """Write current config back to the YAML file."""
@@ -129,4 +157,10 @@ def load_config(path: str | Path | None = None) -> Config:
             )
         )
 
-    return Config(app=app, connections=connections, _path=path)
+    config = Config(app=app, connections=connections, _path=path)
+    errors = config.validate()
+    if errors:
+        logger = logging.getLogger(__name__)
+        for err in errors:
+            logger.warning("Config validation: %s", err)
+    return config

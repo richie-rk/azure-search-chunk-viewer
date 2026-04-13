@@ -1,0 +1,39 @@
+# Chunk Visualizer configuration
+# Copy this file to config.yaml and fill in your Azure Search credentials.
+# config.yaml is gitignored to protect your API keys.
+
+app:
+  title: Chunk Visualizer
+  theme: dark                  # "dark" or "light"
+  chunks_per_page: 50
+  max_content_preview: 500     # characters shown before "Show more"
+
+connections:
+  - name: My Azure Search Index
+    provider: azure_search
+    default: true
+    settings:
+      service_name: YOUR_SERVICE_NAME      # Azure Search service name (without .search.windows.net)
+      index_name: YOUR_INDEX_NAME          # Name of the search index
+      api_key: YOUR_API_KEY                # Admin or query API key
+      api_version: "2024-07-01"
+      fields: []                           # Leave empty to auto-detect; or list specific fields
+      content_field: content               # Field containing chunk text
+      metadata_field: metadata_info        # Field containing metadata JSON
+      exclude_fields:
+        - content_vector                   # Vector embedding fields to hide
+
+  # Add more connections for multi-index support:
+  # - name: Another Index
+  #   provider: azure_search
+  #   default: false
+  #   settings:
+  #     service_name: other-service
+  #     index_name: other-index
+  #     api_key: other-key
+  #     api_version: "2024-07-01"
+  #     fields: []
+  #     content_field: content
+  #     metadata_field: metadata_info
+  #     exclude_fields:
+  #       - content_vector

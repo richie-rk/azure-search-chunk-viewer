@@ -44,9 +44,15 @@ def render_chunk_card(chunk: Chunk, max_preview: int = 500) -> None:
         if is_long:
             expanded = {"value": False}
 
-            def toggle(cl=content_label, ch=chunk, ex=expanded, mp=max_preview):
-                ex["value"] = not ex["value"]
-                cl.set_text(ch.content if ex["value"] else ch.content[:mp] + "...")
+            def toggle(
+                label=content_label, chunk_data=chunk, state=expanded, preview_len=max_preview,
+            ):
+                state["value"] = not state["value"]
+                label.set_text(
+                    chunk_data.content
+                    if state["value"]
+                    else chunk_data.content[:preview_len] + "..."
+                )
 
             ui.button(
                 "Show more", on_click=toggle

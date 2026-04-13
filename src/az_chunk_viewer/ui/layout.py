@@ -97,13 +97,19 @@ class AppLayout:
                 )
                 browser.render()
         else:
+            detail = ""
+            if provider and hasattr(provider, "connection_error") and provider.connection_error:
+                detail = provider.connection_error
+            else:
+                detail = (
+                    "Check your config.yaml and ensure the service name, "
+                    "index name, and API key are correct."
+                )
             with self._content_area:
                 ui.label("Connection failed").classes("text-red-400 text-lg mb-2")
                 ui.label(
-                    f"Could not connect to '{conn.name}'. "
-                    "Check your config.yaml and ensure the service name, "
-                    "index name, and API key are correct."
+                    f"Could not connect to '{conn.name}'. {detail}"
                 ).classes("text-gray-400")
                 ui.label(
-                    f"Config path: {self.config._path}"
+                    f"Config path: {self.config.path}"
                 ).classes("text-gray-500 text-xs mt-2")

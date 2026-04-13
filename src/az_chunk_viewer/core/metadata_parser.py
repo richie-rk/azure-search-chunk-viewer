@@ -9,8 +9,12 @@ from __future__ import annotations
 import ast
 import json
 from collections import defaultdict
+from typing import TYPE_CHECKING, Any
 
-def parse_metadata(raw_value) -> dict:
+if TYPE_CHECKING:
+    from az_chunk_viewer.providers.base import Chunk
+
+def parse_metadata(raw_value: str | dict | None) -> dict[str, Any]:
     """Parse metadata from any format into a flat dict.
 
     Handles:
@@ -100,7 +104,7 @@ def _try_parse_string(s: str) -> dict | None:
 _CATEGORICAL_THRESHOLD = 50  # max unique values to treat as categorical
 
 
-def analyze_metadata_fields(chunks) -> dict:
+def analyze_metadata_fields(chunks: list[Chunk]) -> dict[str, dict[str, Any]]:
     """Scan chunks and return per-field analysis.
 
     Returns a dict like::
